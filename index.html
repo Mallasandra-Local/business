@@ -224,19 +224,20 @@
   /* ── Mobile sidebar: stays on side as icon strip ── */
   @media (max-width: 640px) {
     .layout { padding: 12px 8px 100px; gap: 8px; }
-    aside { width: 46px; padding: 10px 4px; }
+    aside { width: 54px; padding: 8px 4px; }
     .sidebar-label { display: none; }
     .sidebar-btn {
-      justify-content: center; padding: 8px 4px;
+      justify-content: center; padding: 8px 3px; min-height: 44px;
       border-radius: 8px; position: relative;
     }
     .btn-label { display: none; }
     .sidebar-count { display: none; }
-    .btn-icon { font-size: 20px; }
+    .btn-icon { font-size: 25px; line-height: 1.15; }
+    .sidebar-btn.active { box-shadow: inset 3px 0 var(--green-mid); }
     .sidebar-btn[data-label]:hover::after {
       content: attr(data-label);
       position: absolute;
-      left: 52px; top: 50%;
+      left: 48px; top: 50%;
       transform: translateY(-50%);
       background: var(--ink); color: #fff;
       padding: 4px 10px; border-radius: 6px;
@@ -292,29 +293,62 @@
   const WA_SVG = `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M16 0C7.163 0 0 7.163 0 16c0 2.822.737 5.469 2.027 7.773L0 32l8.437-2.01A15.93 15.93 0 0 0 16 32c8.837 0 16-7.163 16-16S24.837 0 16 0zm8.27 22.516c-.344.966-2.01 1.847-2.76 1.965-.75.117-1.688.167-2.72-.167-.627-.2-1.432-.468-2.46-.916-4.328-1.87-7.153-6.228-7.37-6.517-.215-.287-1.76-2.34-1.76-4.463 0-2.122 1.113-3.166 1.508-3.596.394-.43.86-.537 1.147-.537.287 0 .573.003.824.015.264.013.618-.1.967.738.36.858 1.222 2.98 1.33 3.196.107.215.18.466.035.752-.144.287-.215.465-.43.717-.215.25-.452.559-.645.75-.215.214-.438.447-.188.876.25.43 1.112 1.835 2.387 2.973 1.64 1.463 3.022 1.915 3.452 2.13.43.215.68.18.93-.107.25-.287 1.076-1.255 1.362-1.685.287-.43.573-.358 1.003-.215.43.144 2.73 1.29 3.2 1.52.465.23.774.344.884.537.11.19.11 1.115-.234 2.08z"/></svg>`;
 
   const ICONS = {
-    'Healthcare':                         '🏥',
-    'Food & Beverages':                   '🍽️',
-    'Home & Professional Services':       '🔧',
+    'All':                                '🗂️',
+    'Healthcare':                         '🩺',
+    'Food & Beverages':                   '🍴',
+    'Home & Professional Services':       '🛠️',
     'Technology & Entertainment':         '💻',
-    'Travel, Transportation and Tourism': '✈️',
-    'Education':                          '📚',
+    'Travel, Transportation and Tourism': '🚌',
+    'Education':                          '🎓',
     'Others':                             '📦',
+    'Other':                              '📦',
     'Retail & Grocery':                   '🛒',
-    'Religious & Community':              '🙏',
-    'Art, Music & Dance':                 '🎨',
+    'Religious & Community':              '🛕',
+    'Art, Music & Dance':                 '🎭',
     'Hospitality & Recreation':           '🏨',
     'Beauty & Personal Care':             '💇',
-    'Fashion & Clothing':                 '👗',
+    'Fashion & Clothing':                 '👕',
     'Automotive':                         '🚗',
     'Pets':                               '🐾',
     'Financial Services':                 '💰',
     'Lifestyle':                          '🌿',
     'Professional Services':              '💼',
-    'Sports & Fitness':                   '⚽',
+    'Sports & Fitness':                   '🏋️',
   };
 
+  function normalizeCategory(cat) {
+    return String(cat || '').toLowerCase().replace(/&/g, ' and ')
+      .replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  const CATEGORY_ICONS = Object.fromEntries(
+    Object.entries(ICONS).map(([name, icon]) => [normalizeCategory(name), icon])
+  );
+
   function getIcon(cat) {
-    return ICONS[(cat || '').trim()] || '🏪';
+    const key = normalizeCategory(cat);
+    if (CATEGORY_ICONS[key]) return CATEGORY_ICONS[key];
+    const patterns = [
+      [/health|medical|clinic|pharmacy|dental/, '🩺'],
+      [/food|restaurant|cafe|beverage|bakery|catering/, '🍴'],
+      [/grocery|retail|supermarket|shopping/, '🛒'],
+      [/beauty|salon|spa|personal care/, '💇'],
+      [/fashion|cloth|tailor|boutique/, '👕'],
+      [/automotive|vehicle|garage|car service/, '🚗'],
+      [/travel|transport|tourism|taxi/, '🚌'],
+      [/education|school|tuition|training/, '🎓'],
+      [/pet|veterinary/, '🐾'],
+      [/finance|bank|insurance|accounting/, '💰'],
+      [/sport|fitness|gym|yoga/, '🏋️'],
+      [/religio|temple|community/, '🛕'],
+      [/art|music|dance/, '🎭'],
+      [/hospitality|hotel|recreation/, '🏨'],
+      [/technology|computer|entertainment|electronic/, '💻'],
+      [/home|repair|maintenance|plumb|electric/, '🛠️'],
+      [/professional|legal|consult/, '💼'],
+      [/lifestyle|wellness/, '🌿']
+    ];
+    return patterns.find(([pattern]) => pattern.test(key))?.[1] || '📦';
   }
 
   const contentEl = document.getElementById('content');
@@ -357,12 +391,14 @@
     const mains = ['All', ...Object.keys(counts).sort()];
     sidebarEl.innerHTML = '';
     mains.forEach(m => {
-      const icon  = m === 'All' ? '🗂️' : getIcon(m);
+      const icon  = getIcon(m);
       const count = m === 'All' ? rows.length : counts[m];
       const btn   = document.createElement('button');
       btn.className = 'sidebar-btn' + (m === activeMain ? ' active' : '');
       btn.setAttribute('data-label', m);
-      btn.innerHTML = `<span class="btn-icon">${icon}</span><span class="btn-label">${m}</span><span class="sidebar-count">${count}</span>`;
+      btn.setAttribute('aria-label', m);
+      btn.setAttribute('title', m);
+      btn.innerHTML = `<span class="btn-icon" aria-hidden="true">${icon}</span><span class="btn-label">${m}</span><span class="sidebar-count">${count}</span>`;
       btn.addEventListener('click', () => {
         activeMain = m;
         searchBox.value = '';
