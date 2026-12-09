@@ -18,6 +18,7 @@
     --line: #e4e0d8;
     --wa-green: #25D366;
     --sidebar-w: 260px;
+    --search-height: 64px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -62,6 +63,9 @@
 
   /* ── Search ── */
   .search-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 40;
     background: var(--green-mid);
     padding: 12px 24px;
     border-bottom: 1px solid rgba(0,0,0,0.1);
@@ -98,7 +102,7 @@
     width: var(--sidebar-w);
     flex-shrink: 0;
     position: sticky;
-    top: 16px;
+    top: calc(var(--search-height) + 12px);
     background: var(--card);
     border-radius: 12px;
     border: 1px solid var(--line);
@@ -519,6 +523,13 @@
   function reserveFooterSpace() {
     layout.style.paddingBottom = Math.max(100, footer.offsetHeight + 20) + 'px';
   }
+  const searchWrap = document.querySelector('.search-wrap');
+  function updateSearchHeight() {
+    document.documentElement.style.setProperty('--search-height', searchWrap.offsetHeight + 'px');
+  }
+  updateSearchHeight();
+  if ('ResizeObserver' in window) new ResizeObserver(updateSearchHeight).observe(searchWrap);
+  else window.addEventListener('resize', updateSearchHeight);
   reserveFooterSpace();
   if ('ResizeObserver' in window) new ResizeObserver(reserveFooterSpace).observe(footer);
   else window.addEventListener('resize', reserveFooterSpace);
