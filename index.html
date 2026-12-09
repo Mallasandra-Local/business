@@ -374,7 +374,7 @@
         }
         allRows = rows;
         buildSidebar(allRows);
-        render(allRows);
+        render(allRows, true);
       },
       error() {
         loadData(urlIndex + 1);
@@ -410,7 +410,16 @@
     });
   }
 
-  function render(rows) {
+  function shuffle(items) {
+    const result = [...items];
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+
+  function render(rows, randomize = false) {
     if (!rows.length) {
       contentEl.innerHTML = '<div class="empty">No listings found.</div>';
       return;
@@ -421,12 +430,12 @@
       if (!groups[cat]) groups[cat] = [];
       groups[cat].push(r);
     });
-    // Sort businesses A-Z within each group
-    Object.keys(groups).forEach(cat => {
-      groups[cat].sort((a, b) => (a.Name || '').localeCompare(b.Name || ''));
+    const categories = randomize ? shuffle(Object.keys(groups)) : Object.keys(groups).sort();
+    categories.forEach(cat => {
+      groups[cat] = randomize ? shuffle(groups[cat]) : groups[cat].sort((a, b) => (a.Name || '').localeCompare(b.Name || ''));
     });
     let html = '';
-    Object.keys(groups).sort().forEach(cat => {
+    categories.forEach(cat => {
       html += `<div class="category"><div class="section-head"><h2>${esc(cat)}</h2><div class="section-line"></div></div>`;
       groups[cat].forEach(r => {
         const name     = esc(r.Name || '');
@@ -475,7 +484,7 @@
       const rows = activeMain === 'All'
         ? allRows
         : allRows.filter(r => (r.MainCategory || 'Other').trim() === activeMain);
-      render(rows);
+      render(rows, activeMain === 'All');
     }
   }
 
