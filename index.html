@@ -213,6 +213,13 @@
     right: 0;
     z-index: 50;
   }
+  .footer-actions {
+    display: flex; align-items: center; justify-content: center;
+    flex-wrap: wrap; gap: 10px 14px;
+  }
+  .visit-counter { display: inline-flex; align-items: center; justify-content: center; }
+  .visit-counter img { display: block; height: 26px; width: auto; max-width: 100%; }
+  .visit-counter-fallback { color: #fff; font-size: 0.75rem; }
   .suggest-btn {
     display: inline-flex; align-items: center; gap: 6px;
     background: var(--orange); color: #fff; border: none;
@@ -281,7 +288,13 @@
 
 <footer>
   <span>This portal is intended to list businesses located in Mallasandra and Holiday Village Road Only · Details may change — please confirm details directly with the business.</span>
-  <a class="suggest-btn" href="https://forms.gle/Eav5LwhTubT3D7faA" target="_blank">+ Suggest a business</a>
+  <div class="footer-actions">
+    <span class="visit-counter">
+      <img id="visit-count" alt="Total website visits" src="https://hits.sh/mallasandra-local.github.io/business.svg?style=flat-square&amp;label=Total%20visits&amp;color=2d6a4f&amp;labelColor=405c50" referrerpolicy="no-referrer">
+      <span id="visit-count-fallback" class="visit-counter-fallback" hidden>Visit count unavailable</span>
+    </span>
+    <a class="suggest-btn" href="https://forms.gle/Eav5LwhTubT3D7faA" target="_blank">+ Suggest a business</a>
+  </div>
 </footer>
 
 <script>
@@ -490,6 +503,25 @@
 
   searchBox.addEventListener('input', applyFilter);
   loadData(0);
+
+  const visitCount = document.getElementById('visit-count');
+  function counterUnavailable() {
+    visitCount.hidden = true;
+    visitCount.style.display = 'none';
+    document.getElementById('visit-count-fallback').hidden = false;
+  }
+  visitCount.addEventListener('error', counterUnavailable);
+  if (visitCount.complete && !visitCount.naturalWidth) counterUnavailable();
+
+  // Keep the last listing clear of the fixed footer at all screen sizes.
+  const footer = document.querySelector('footer');
+  const layout = document.querySelector('.layout');
+  function reserveFooterSpace() {
+    layout.style.paddingBottom = Math.max(100, footer.offsetHeight + 20) + 'px';
+  }
+  reserveFooterSpace();
+  if ('ResizeObserver' in window) new ResizeObserver(reserveFooterSpace).observe(footer);
+  else window.addEventListener('resize', reserveFooterSpace);
 </script>
 
 </body>
