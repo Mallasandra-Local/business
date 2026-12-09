@@ -388,7 +388,7 @@
       const m = (r.MainCategory || 'Other').trim();
       counts[m] = (counts[m] || 0) + 1;
     });
-    const mains = ['All', ...Object.keys(counts).sort()];
+    const mains = ['All', ...Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b))];
     sidebarEl.innerHTML = '';
     mains.forEach(m => {
       const icon  = getIcon(m);
@@ -459,11 +459,18 @@
   }
 
   function applyFilter() {
-    const q = searchBox.value.trim().toLowerCase();
+    const q = normalizeCategory(searchBox.value);
     if (q) {
+      activeMain = 'All';
       document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
       sidebarEl.querySelector('.sidebar-btn').classList.add('active');
-      render(allRows.filter(r => Object.values(r).join(' ').toLowerCase().includes(q)));
+      const terms = q.split(' ');
+      render(allRows.filter(r => {
+        const searchable = normalizeCategory([
+          r.MainCategory || 'Other', r.Category || 'Other', ...Object.values(r)
+        ].join(' '));
+        return terms.every(term => searchable.includes(term));
+      }));
     } else {
       const rows = activeMain === 'All'
         ? allRows
